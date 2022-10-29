@@ -41,8 +41,8 @@ function getConfig() {
         releaseNotesPrefixPattern: releaseNotesPrefixPattern,
         releaseNotesSuffixPattern: releaseNotesSuffixPattern,
         requireReleaseNotes: core.getInput('require-release-notes').toLowerCase() === 'true',
-        baseBranch: core.getInput('base-branch').toLowerCase() === 'true',
         useSSH: core.getInput('use-ssh').toLowerCase() === 'true',
+        baseBranch: core.getInput('base-branch').toLowerCase() === 'true',
         v: core.getInput('with-v').toLowerCase() === 'true' ? 'v' : '',
     }
 }
