@@ -23,7 +23,7 @@ async function searchPRByCommit(commitSHA, config) {
     // Query GitHub to see if the commit sha is related to a PR
     // Rebase merge will not have the information in the commit message
     try {
-        const q = `type:pr is:merged ${commitSHA}`
+        const q = `type:pull-request is:merged ${commitSHA}`
         const data = await config.octokit.rest.search.issuesAndPullRequests({ q })
 
         if (data.data.total_count < 1) {
@@ -52,26 +52,22 @@ async function fetchPR(num, config) {
     }
 }
 
-// Returns the release type (major, minor, patch or skip) based on the tags in the PR.
+// Retuns the release type (major, minor, or patch) based on the tags in the PR.
 function getReleaseType(pr, config) {
     const labelNames = pr.labels.map((label) => label.name)
     const releaseLabelsPresent = labelNames.filter(
         (name) => Object.keys(config.releaseLabels).includes(name),
     )
-    const noopLabelsPresent = labelNames.filter(
-        (name) => Object.keys(config.noopLabels).includes(name),
-    )
-    if (releaseLabelsPresent.length === 0 && noopLabelsPresent.length === 0) {
-        throw new Error('no release label specified on PR')
-    } else if (releaseLabelsPresent.length > 1) {
+    if (releaseLabelsPresent.length === 0) {
+        if (config.requireRelease) {
+            throw new Error('no release label specified on PR')
+        }
+        return null
+    } if (releaseLabelsPresent.length > 1) {
         throw new Error(`too many release labels specified on PR: ${releaseLabelsPresent}`)
-    } else if (releaseLabelsPresent.length >= 1 && noopLabelsPresent.length >= 1) {
-        throw new Error(`too manu labels specified, both release labels and noop labels specified: (${releaseLabelsPresent})  (${noopLabelsPresent}) on PR`)
     }
 
-    return (releaseLabelsPresent.length === 1)
-        ? config.releaseLabels[releaseLabelsPresent[0]]
-        : config.noopLabels[noopLabelsPresent[0]]
+    return config.releaseLabels[releaseLabelsPresent[0]]
 }
 
 // Extracts the release notes from the PR body.
