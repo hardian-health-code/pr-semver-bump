@@ -35358,6 +35358,8 @@ async function bumpAndTagNewVersion(config) {
     }
     core.setOutput('old-version', `${config.v}${currentVersion}`)
     core.setOutput('skipped', releaseType === 'skip')
+    core.setOutput('pr-number', pr.number)
+    core.setOutput('pr-title', pr.title)
 }
 
 async function run() {

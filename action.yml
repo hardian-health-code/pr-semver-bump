@@ -56,6 +56,10 @@ outputs:
     description: The version's release notes
   skipped:
     description: Indicator if the new version is skipped
+  pr-number:
+    description: The number of the pull request being processed
+  pr-title:
+    description: The title of the pull request being processed
 runs:
   using: 'node20'
   main: 'dist/index.js'
