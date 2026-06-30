@@ -23,6 +23,17 @@ test('can extract a PR number from a squash merge commit message', () => {
     ).toEqual('45')
 })
 
+test('extracts the PR number from the last (#N) when the title contains an issue ref', () => {
+    // GitHub appends the PR number after any ref already in the title.
+    expect(
+        extractPRNumber('Show licence statement (#39) (#40)'),
+    ).toEqual('40')
+    // Per-commit refs in the squash body must not hijack the PR number.
+    expect(
+        extractPRNumber('Fix thing (#39)\n\n* first commit (#12)\n* second (#7)'),
+    ).toEqual('39')
+})
+
 test('returns null if no PR number is found in a commit message', () => {
     expect(extractPRNumber('Merge branch master into some/mockBranch')).toEqual(
         null,

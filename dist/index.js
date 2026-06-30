@@ -12954,12 +12954,16 @@ function extractPRNumber(commitMsg) {
         return matches[1].trim()
     }
 
-    // Squash Merges do not have the merge pull request commit message
-    // but use the PR Title (#<pr num>) syntax by default
-    const squashRE = /\(#(\d+)\)/
-    const squashMatches = commitMsg.match(squashRE)
-    if (squashMatches !== null && squashMatches.length > 1) {
-        return squashMatches[1].trim()
+    // Squash merges don't have the merge-commit message; they use the PR title
+    // "(#<num>)" syntax. GitHub appends the PR number to the END of the title's
+    // first line, so when the title itself contains an issue/PR ref (e.g.
+    // "Fix thing (#39) (#40)") the real PR number is the LAST (#N) on the first
+    // line, not the first. Scoping to the first line also stops per-commit refs
+    // in the squash body ("* commit (#12)") from hijacking it.
+    const firstLine = commitMsg.split('\n')[0]
+    const squashMatches = [...firstLine.matchAll(/\(#(\d+)\)/g)]
+    if (squashMatches.length > 0) {
+        return squashMatches[squashMatches.length - 1][1].trim()
     }
 
     return null
